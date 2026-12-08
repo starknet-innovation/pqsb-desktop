@@ -1,0 +1,25 @@
+[package]
+name = "pqsb-desktop"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "PQSB Desktop: a desktop client for Practical Quantum Safe Bitcoin"
+build = "build.rs"
+
+[[bin]]
+name = "pqsb-desktop"
+path = "src/main.rs"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+pqsb-core = { path = "../crates/pqsb-core" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tauri = { version = "2", features = [] }
+
+[features]
+# The UI is embedded in the binary: there is no dev server and no Node toolchain.
+default = ["custom-protocol"]
+custom-protocol = ["tauri/custom-protocol"]

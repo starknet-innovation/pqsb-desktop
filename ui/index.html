@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PQSB Desktop</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="banner" role="note">
+  <strong>Experimental software.</strong> Nothing here is audited. Run every step on regtest first, then lock only what you can afford to lose.
+</div>
+<div class="shell">
+  <nav class="nav" aria-label="Sections">
+    <div class="brand">PQSB Desktop</div>
+    <button class="tab active" data-view="vaults">Vaults</button>
+    <button class="tab" data-view="backend">Backend</button>
+    <button class="tab" data-view="proofs">Proofs</button>
+    <button class="tab" data-view="fast">Fast locks <span class="badge warn">unproven</span></button>
+    <button class="tab" data-view="about">About / Build</button>
+    <div class="nav-foot" id="nav-plan"></div>
+  </nav>
+  <main class="main">
+    <section id="view-vaults" class="view active">
+      <div id="vaults-error" class="notice error hidden"></div>
+      <iframe id="vaults-frame" class="frame" title="PQSB vaults (upstream builder)"></iframe>
+    </section>
+
+    <section id="view-backend" class="view pad">
+      <h1>Backend</h1>
+      <p class="lead">The signer's search runs on the fastest solver build this machine can use. Builds the hardware cannot run are never offered to the engine.</p>
+      <div id="backend-error" class="notice error hidden"></div>
+      <h2>This machine</h2>
+      <dl class="facts" id="hw"></dl>
+      <h2>Solver builds</h2>
+      <table class="grid" id="builds"><thead><tr><th>Build</th><th>What it is</th><th>In this app</th><th>Runs here</th></tr></thead><tbody></tbody></table>
+      <h2>Plan</h2>
+      <p id="plan" class="plan"></p>
+      <div class="row">
+        <label for="choice">Use</label>
+        <select id="choice"></select>
+        <button id="apply" class="btn">Apply</button>
+        <span id="apply-msg" class="muted"></span>
+      </div>
+      <h2>Measured here</h2>
+      <p id="measured" class="muted">Not measured yet: upstream's measurements stand in.</p>
+      <div class="row">
+        <button id="bench" class="btn primary">Measure this machine</button>
+        <span class="muted">About 10 to 20 seconds. Runs the SegWit search on the lock of level 80; no vault is touched.</span>
+      </div>
+      <pre id="bench-log" class="log hidden" aria-live="polite"></pre>
+    </section>
+
+    <section id="view-proofs" class="view pad">
+      <h1>Proofs</h1>
+      <div class="notice">
+        <p><strong>What is machine-checked.</strong> <span id="lean-what"></span></p>
+        <p><strong>What is not.</strong> The Bitcoin scripts, the solvers, the Python that builds and spends a lock, and this app are <em>not</em> proven. Nothing here has been audited. Upstream's Lean development checks the paper's mathematics, not the scripts.</p>
+      </div>
+      <p class="muted" id="lean-source"></p>
+      <h2>SegWit PQSB</h2>
+      <table class="grid" id="lean-segwit"><thead><tr><th>Level</th><th>Forgery bound</th><th>Lean theorems</th><th>Note</th></tr></thead><tbody></tbody></table>
+      <h2>Legacy PQSB</h2>
+      <table class="grid" id="lean-legacy"><thead><tr><th>Level</th><th>Forgery bound</th><th>Lean theorems</th><th>Note</th></tr></thead><tbody></tbody></table>
+      <h2>Fast locks</h2>
+      <p><span class="badge warn">not Lean-checked</span> <span id="lean-opt"></span></p>
+    </section>
+
+    <section id="view-fast" class="view pad">
+      <h1>Fast locks <span class="badge warn">experimental, unproven</span></h1>
+      <div class="notice warn">
+        <p>These are the locks of <code>orenyomtov/pqsb-optimization</code>. Their scripts differ from the paper's, <strong>no Lean proof covers them</strong>, and upstream ships them as a demonstration. From here only the demonstration runs: it compiles a throwaway vault, searches a real spend, and verifies it. No coins are involved.</p>
+      </div>
+      <dl class="facts" id="opt-info"></dl>
+      <div class="row">
+        <label for="opt-kind">Lock</label>
+        <select id="opt-kind"><option value="segwit">SegWit (public mempool)</option><option value="legacy">Legacy (direct to miner)</option></select>
+        <label for="opt-backend">Backend</label>
+        <select id="opt-backend"></select>
+        <button id="opt-run" class="btn primary" disabled>Run the demo</button>
+      </div>
+      <pre id="opt-log" class="log hidden" aria-live="polite"></pre>
+    </section>
+
+    <section id="view-about" class="view pad">
+      <h1>About / Build</h1>
+      <dl class="facts" id="build"></dl>
+      <h2>Pinned upstream code</h2>
+      <dl class="facts" id="upstream"></dl>
+      <h2>Reproducing this build</h2>
+      <p>The release is built from pinned sources with pinned toolchains, so anyone can rebuild it and compare hashes. From a checkout of the same commit, with its submodules:</p>
+      <pre class="log">repro/build.sh        # builds the engine and the app for this platform
+repro/verify.sh       # builds twice and compares the hashes</pre>
+      <p class="muted">See <code>repro/README.md</code> in the source for each platform's requirements and the published hashes. Code signing and notarization are outside the comparison.</p>
+    </section>
+  </main>
+</div>
+<script src="app.js"></script>
+</body>
+</html>

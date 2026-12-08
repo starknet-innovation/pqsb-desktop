@@ -1,0 +1,8 @@
+[submodule "vendor/PQSB"]
+	path = vendor/PQSB
+	url = https://github.com/EspressoSystems/PQSB
+	ignore = untracked
+[submodule "vendor/pqsb-optimization"]
+	path = vendor/pqsb-optimization
+	url = https://github.com/orenyomtov/pqsb-optimization
+	ignore = untracked

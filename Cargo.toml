@@ -1,0 +1,17 @@
+[workspace]
+resolver = "2"
+members = ["crates/pqsb-core", "src-tauri"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+
+[profile.release]
+opt-level = 2
+codegen-units = 1
+lto = "thin"
+strip = "symbols"
+debug = false
+incremental = false
+panic = "abort"

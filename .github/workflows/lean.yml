@@ -1,0 +1,72 @@
+name: lean
+
+# Re-checks upstream's Lean proofs at the pinned commit, the bindings of the app's parameter sets to them,
+# and that coverage.json says what the code builds.
+on:
+  push:
+    paths: ['lean/**', 'vendor/**', '.gitmodules', '.github/workflows/lean.yml']
+  pull_request:
+    paths: ['lean/**', 'vendor/**', '.gitmodules', '.github/workflows/lean.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  params:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: python3 lean/check_params.py
+
+  proofs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      # elan with the toolchain of lean-toolchain, the Mathlib cache, then lake build
+      - name: upstream proofs (pqsb-lean)
+        uses: leanprover/lean-action@v1
+        with:
+          lake-package-directory: vendor/PQSB/pqsb-lean
+          use-mathlib-cache: true
+          build: true
+          test: false
+          lint: false
+      - name: bindings and axiom audit
+        uses: leanprover/lean-action@v1
+        with:
+          lake-package-directory: lean
+          use-mathlib-cache: true
+          build: true
+          build-args: '--wfail'
+          test: false
+          lint: false
+          auto-config: false
+
+  # Theorem 1 lives in a separate project with its own dependencies. Not bound to the app; built and audited as is.
+  introspection:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: leanprover/lean-action@v1
+        with:
+          lake-package-directory: vendor/PQSB/Paper/introspection-lean
+          use-mathlib-cache: true
+          build: true
+          test: false
+          lint: false
+      - name: axioms of Theorem 1
+        working-directory: vendor/PQSB/Paper/introspection-lean
+        run: lake env lean Audit.lean

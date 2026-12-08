@@ -1,0 +1,160 @@
+{
+  "schema": 1,
+  "source": "vendor/PQSB/pqsb-lean",
+  "pqsb_commit": "3580b122962cca4089b92ae11cbd0ab1791682c5",
+  "what_is_checked": "For a level marked \"lean\": the forgery bound of the level's parameters, machine-checked in Lean 4 (pqsb-lean) and bound to the app's numerals in lean/PQSBDesktop/Bindings.lean. Not checked for any level: the Bitcoin scripts, the Script interpreter, the solvers, the signer's expected tries, the Python that makes and spends a lock, this app.",
+  "levels": [
+    {
+      "lock": "segwit",
+      "level": 64,
+      "status": "lean",
+      "theorems": [
+        "PQSB.tag113_forgery_64"
+      ],
+      "note": "N=113, h=8, cap 1, lengths 58,59x7, schedule AllBlCllllf 422: the per-try forgery bound for a disclosure with one arrangement"
+    },
+    {
+      "lock": "segwit",
+      "level": 72,
+      "status": "lean",
+      "theorems": [
+        "PQSB.tag113_forgery_72"
+      ],
+      "note": "N=113, h=8, cap 1, lengths 57,59x7, schedule AllBlCllllf 422: the per-try forgery bound for a disclosure with one arrangement"
+    },
+    {
+      "lock": "segwit",
+      "level": 77,
+      "status": "none",
+      "theorems": [],
+      "note": "82 commitments, 9 positions, cap 4 (schedule AllBlClllllf 424): pqsb-lean has no theorem for this layout; the bound is computed by upstream's code"
+    },
+    {
+      "lock": "segwit",
+      "level": 79,
+      "status": "none",
+      "theorems": [],
+      "note": "113 commitments, 8 positions, cap 2, schedule AlBllCllllf 224: pqsb-lean's pool rule and arrangement count are for schedule AllBlCllllf 422 only; the bound is computed by upstream's code"
+    },
+    {
+      "lock": "segwit",
+      "level": 80,
+      "status": "lean",
+      "theorems": [
+        "PQSB.tag113_forgery_80"
+      ],
+      "note": "N=113, h=8, cap 1, lengths 56,59x7, schedule AllBlCllllf 422: the per-try forgery bound for a disclosure with one arrangement"
+    },
+    {
+      "lock": "segwit",
+      "level": 85,
+      "status": "none",
+      "theorems": [],
+      "note": "82 commitments, 9 positions, cap 4 (schedule AllBlClllllf 424): pqsb-lean has no theorem for this layout; the bound is computed by upstream's code"
+    },
+    {
+      "lock": "segwit",
+      "level": 87,
+      "status": "none",
+      "theorems": [],
+      "note": "113 commitments, 8 positions, cap 2, schedule AlBllCllllf 224: pqsb-lean's pool rule and arrangement count are for schedule AllBlCllllf 422 only; the bound is computed by upstream's code"
+    },
+    {
+      "lock": "segwit",
+      "level": 88,
+      "status": "lean",
+      "theorems": [
+        "PQSB.tag113_forgery_88"
+      ],
+      "note": "N=113, h=8, cap 1, lengths 55,59x7, schedule AllBlCllllf 422: the per-try forgery bound for a disclosure with one arrangement"
+    },
+    {
+      "lock": "segwit",
+      "level": 93,
+      "status": "none",
+      "theorems": [],
+      "note": "82 commitments, 9 positions, cap 4 (schedule AllBlClllllf 424): pqsb-lean has no theorem for this layout; the bound is computed by upstream's code"
+    },
+    {
+      "lock": "segwit",
+      "level": 95,
+      "status": "none",
+      "theorems": [],
+      "note": "113 commitments, 8 positions, cap 2, schedule AlBllCllllf 224: PQSB.tag113_forgery_95 has these lengths (54,59x7) and cap 2, but for the pool rule of schedule AllBlCllllf 422, which is not the layout the app builds at this level"
+    },
+    {
+      "lock": "legacy",
+      "level": 92,
+      "status": "lean",
+      "theorems": [
+        "PQSB.legacy_curve_targets",
+        "PQSB.legacy_search_bound"
+      ],
+      "note": "D=57,57,57,57: the numeric target for these lengths, and the search bound (Q+1) prod(p_D+Delta_D) for any lengths. That every accepted spend selects the disclosed entries is upstream's argument, not a proof"
+    },
+    {
+      "lock": "legacy",
+      "level": 100,
+      "status": "lean",
+      "theorems": [
+        "PQSB.legacy_curve_targets",
+        "PQSB.legacy_search_bound"
+      ],
+      "note": "D=56,57,57,57: the numeric target for these lengths, and the search bound (Q+1) prod(p_D+Delta_D) for any lengths. That every accepted spend selects the disclosed entries is upstream's argument, not a proof"
+    },
+    {
+      "lock": "legacy",
+      "level": 108,
+      "status": "lean",
+      "theorems": [
+        "PQSB.legacy_curve_targets",
+        "PQSB.legacy_search_bound"
+      ],
+      "note": "D=56,56,57,57: the numeric target for these lengths, and the search bound (Q+1) prod(p_D+Delta_D) for any lengths. That every accepted spend selects the disclosed entries is upstream's argument, not a proof"
+    },
+    {
+      "lock": "legacy",
+      "level": 116,
+      "status": "lean",
+      "theorems": [
+        "PQSB.legacy_curve_targets",
+        "PQSB.legacy_search_bound"
+      ],
+      "note": "D=56,56,56,57: the numeric target for these lengths, and the search bound (Q+1) prod(p_D+Delta_D) for any lengths. That every accepted spend selects the disclosed entries is upstream's argument, not a proof"
+    },
+    {
+      "lock": "legacy",
+      "level": 124,
+      "status": "lean",
+      "theorems": [
+        "PQSB.legacy_target_124",
+        "PQSB.legacy_search_bound"
+      ],
+      "note": "D=56,56,56,56: the numeric target for these lengths, and the search bound (Q+1) prod(p_D+Delta_D) for any lengths. That every accepted spend selects the disclosed entries is upstream's argument, not a proof"
+    },
+    {
+      "lock": "legacy",
+      "level": 132,
+      "status": "lean",
+      "theorems": [
+        "PQSB.legacy_target_132",
+        "PQSB.legacy_search_bound"
+      ],
+      "note": "D=55,56,56,56: the numeric target for these lengths, and the search bound (Q+1) prod(p_D+Delta_D) for any lengths. That every accepted spend selects the disclosed entries is upstream's argument, not a proof"
+    },
+    {
+      "lock": "legacy",
+      "level": 140,
+      "status": "lean",
+      "theorems": [
+        "PQSB.legacy_target_140",
+        "PQSB.legacy_search_bound"
+      ],
+      "note": "D=56,56,55,55: the numeric target for these lengths, and the search bound (Q+1) prod(p_D+Delta_D) for any lengths. That every accepted spend selects the disclosed entries is upstream's argument, not a proof"
+    }
+  ],
+  "optimized": {
+    "status": "none",
+    "note": "orenyomtov/pqsb-optimization changes the scripts (120 commitments, 4 pins, shared CHECKMULTISIG). No Lean proof covers them."
+  }
+}

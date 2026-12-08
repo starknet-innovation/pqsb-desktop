@@ -1,0 +1,9 @@
+name = "pqsb-desktop-lean"
+defaultTargets = ["PQSBDesktop"]
+
+[[require]]
+name = "pqsb"
+path = "../vendor/PQSB/pqsb-lean"
+
+[[lean_lib]]
+name = "PQSBDesktop"
