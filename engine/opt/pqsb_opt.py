@@ -327,9 +327,10 @@ def parse_tx(raw):
             assert len(spk) == ln and sats >= 0
             outs.append((sats, spk))
         body_end = i
+        items = [0] * len(ins)
         if wit:
-            for _ in ins:
-                n, i = _varint(raw, i)
+            for k in range(len(ins)):
+                n, i = _varint(raw, i); items[k] = n
                 for _ in range(n):
                     ln, i = _varint(raw, i); i += ln
         locktime = struct.unpack_from('<I', raw, i)[0]
@@ -338,7 +339,8 @@ def parse_tx(raw):
         raise ValueError('not a whole serialized transaction')
     plain = raw[:4] + raw[body:body_end] + raw[-4:]
     return dict(txid=hashlib.sha256(hashlib.sha256(plain).digest()).digest()[::-1].hex(), version=version, inputs=ins,
-                outputs=outs, locktime=locktime, witness=wit)
+                outputs=outs, locktime=locktime, witness=wit,
+                unsigned=[k for k, x in enumerate(ins) if not x[2] and not items[k]])
 
 
 
@@ -588,6 +590,12 @@ def spend_legacy(a, doc, vault):
             with open(a.funding) as f: text = f.read()
         fund = bytes.fromhex(text.strip())
         fid, vout, amount = funding_output(fund, vault.script, a.output)
+        # An input with neither a scriptSig nor a witness is not signed. Signing a non-SegWit input changes the
+        # transaction's id: a spend made for this id would then point at an output that never exists, and the vault
+        # signs only once.
+        if parse_tx(fund)['unsigned'] and not a.allow_unsigned_funding:
+            die('the funding transaction is not signed (an input has no signature). Sign it first: its id can change '
+                'when it is signed, and this vault can be spent only once.')
     except OSError as e: die(f'--funding: {e.strerror}')
     except ValueError as e: die(f'the funding transaction: {e or "not hex"}')
     try: to = script_of_address(a.to, network)
@@ -707,6 +715,7 @@ def main():
     s = sub.add_parser('spend'); s.add_argument('file'); s.add_argument('--to', required=True)
     s.add_argument('--fee', type=int, required=True); s.add_argument('--backend', choices=['cpu', 'gpu', 'coop'])
     s.add_argument('--funding'); s.add_argument('--funding-hex'); s.add_argument('--output', type=int)
+    s.add_argument('--allow-unsigned-funding', action='store_true', help=argparse.SUPPRESS)   # selfcheck.py only
     s.add_argument('--outpoint'); s.add_argument('--amount', type=int)
     s.add_argument('--threads', type=int, default=8); s.add_argument('--low-fee', action='store_true')
     s.add_argument('--unverified-wallet-test', action='store_true')

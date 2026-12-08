@@ -143,6 +143,10 @@ async function loadFast() {
     ['SegWit vaults', wallet('segwit')],
     ...(info.reason && info.reason !== 'ok' ? [['Note', info.reason]] : []),
   ]);
+  // start on a lock that has a solver here
+  const kinds = info.backends_by_kind || {};
+  if (!(kinds[$('opt-kind').value] || []).length) for (const o of $('opt-kind').options) if ((kinds[o.value] || []).length) { $('opt-kind').value = o.value; break; }
+  for (const o of $('opt-kind').options) o.disabled = !(kinds[o.value] || []).length;
   fillOptBackends();
   const on = (info.wallet || []).includes('legacy');
   $('opt-wallet').classList.toggle('hidden', !on);

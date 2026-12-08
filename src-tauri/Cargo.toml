@@ -23,3 +23,5 @@ tauri = { version = "2", features = [] }
 # The UI is embedded in the binary: there is no dev server and no Node toolchain.
 default = ["custom-protocol"]
 custom-protocol = ["tauri/custom-protocol"]
+# Development only, never in a release build: lets a test drive the window (see `ui_drive` in main.rs).
+ui-drive = []

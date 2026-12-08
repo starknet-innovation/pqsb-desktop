@@ -41,6 +41,25 @@ fn webview_selftest() -> bool {
     std::env::var_os("PQSB_SELFTEST_WEBVIEW").is_some()
 }
 
+/// Development only (feature `ui-drive`, off in every release build): runs each `*.js` file dropped into the folder
+/// named by PQSB_UI_DRIVE in the window, in name order, and removes it. For checking the interface by script.
+#[cfg(feature = "ui-drive")]
+fn ui_drive(window: tauri::WebviewWindow) {
+    let Some(dir) = std::env::var_os("PQSB_UI_DRIVE").map(std::path::PathBuf::from) else { return };
+    std::thread::spawn(move || loop {
+        std::thread::sleep(std::time::Duration::from_millis(200));
+        let mut files: Vec<_> = std::fs::read_dir(&dir).into_iter().flatten().flatten().map(|e| e.path())
+            .filter(|p| p.extension().is_some_and(|x| x == "js")).collect();
+        files.sort();
+        for f in files {
+            if let Ok(js) = std::fs::read_to_string(&f) {
+                let _ = window.eval(&js);
+            }
+            let _ = std::fs::remove_file(&f);
+        }
+    });
+}
+
 /// Selftest only: what the scheme handler saw the webview send to /api/spend_size.
 static SELFTEST_POST: std::sync::Mutex<Option<(usize, String)>> = std::sync::Mutex::new(None);
 /// Selftest only: a command called by the shell was answered.
@@ -553,7 +572,10 @@ fn main() {
                     SELFTEST_SCRIPT.replace("__ADDRESS__", SELFTEST_ADDRESS).replace("__MARKER__", &SELFTEST_MARKER_LEN.to_string()),
                 );
             }
-            window.build()?;
+            #[allow(unused_variables)]
+            let built = window.build()?;
+            #[cfg(feature = "ui-drive")]
+            ui_drive(built);
             if webview_selftest() {
                 std::thread::spawn(|| {
                     std::thread::sleep(std::time::Duration::from_secs(45));

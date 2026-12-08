@@ -73,7 +73,7 @@ def round_trip(kind, backend, profile, threads, td):
         f = os.path.join(td, name + '.fund.hex')
         open(f, 'w').write(fund + '\n')
         outpoint = f'{ft["txid"]}:0'
-        spend_args = ['spend', v, '--funding', f, '--to', TO, '--fee', 20_000, '--backend', backend, '--threads', threads, *extra]
+        spend_args = ['spend', v, '--funding', f, '--allow-unsigned-funding', '--to', TO, '--fee', 20_000, '--backend', backend, '--threads', threads, *extra]
     else:
         spk, value = O.p2wsh_script(vault['script']), 2_000_000
         outpoint = coin + ':0'
