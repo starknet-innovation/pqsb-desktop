@@ -66,3 +66,12 @@ upstream's verifier each have one, and both builds run `--locked`), and the two 
 * **CUDA.** The archives carry no CUDA build of the solver: `nvcc` and its runtime are not redistributable inputs the
   container pins. On a machine with an NVIDIA GPU, see "CUDA" in the top-level README.
 * **The optimised locks' solvers** are not in the release archives (see `engine/opt/README.md`).
+
+## What has been checked
+
+* **macOS arm64, Linux x86-64, Windows x86-64:** `repro/build.sh verify <target>` passed for each: two builds from
+  scratch gave the same SHA-256. For Linux and Windows both builds ran in the pinned container on an Apple-silicon
+  Mac; a rebuild on an x86-64 host, where the container runs natively instead of under emulation, has not been tried.
+* **Running the result:** the macOS app and the Linux app (inside the container) pass `pqsb-desktop --selftest` on
+  their bundled engine and Python, and the Linux engine finds a regtest spend. The Windows archive has been built and
+  inspected but never run on Windows.
