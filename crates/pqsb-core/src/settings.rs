@@ -28,6 +28,19 @@ pub fn config_dir() -> PathBuf {
     base.join("pqsb-desktop")
 }
 
+/// Where the app keeps the vault files of the fast (unproven) locks: `fast-vaults` in the config folder, made on
+/// first use and closed to other users. Vault files hold secrets.
+pub fn fast_vaults_dir() -> crate::Result<PathBuf> {
+    let d = config_dir().join("fast-vaults");
+    std::fs::create_dir_all(&d).map_err(|e| format!("{}: {e}", d.display()))?;
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        std::fs::set_permissions(&d, std::fs::Permissions::from_mode(0o700)).map_err(|e| format!("{}: {e}", d.display()))?;
+    }
+    Ok(d)
+}
+
 pub fn path() -> PathBuf {
     config_dir().join("settings.json")
 }

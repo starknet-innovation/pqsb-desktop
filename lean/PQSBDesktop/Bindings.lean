@@ -11,6 +11,8 @@ vendor/PQSB at 3580b122962cca4089b92ae11cbd0ab1791682c5
 -/
 import PQSB
 import PQSBDesktop.Audit
+import PQSBDesktop.Layouts
+import PQSBDesktop.Optimized
 
 set_option linter.concreteInstances false
 
@@ -237,3 +239,22 @@ Every binding, and every theorem of `pqsb-lean` that `coverage.json` names, depe
   PQSB.legacy_target_124
   PQSB.legacy_target_132
   PQSB.legacy_target_140
+
+/-! The levels proved in this repository (`Layouts.lean`), the general bound they rest on, and upstream's lemma under
+it. -/
+
+#assert_std_axioms
+  PQSBDesktop.layout_forgery_lt
+  PQSB.relaxed_alpha_assign
+  PQSBDesktop.segwit_forgery_77
+  PQSBDesktop.segwit_forgery_79
+  PQSBDesktop.segwit_forgery_85
+  PQSBDesktop.segwit_forgery_87
+  PQSBDesktop.segwit_forgery_93
+  PQSBDesktop.segwit_forgery_95
+
+/-! The arithmetic of the optimized SegWit profile (`Optimized.lean`). Not a statement about its script. -/
+
+#assert_std_axioms
+  PQSBDesktop.opt_segwit_formula
+  PQSBDesktop.opt_segwit_model_bound

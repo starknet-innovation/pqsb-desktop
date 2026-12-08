@@ -111,33 +111,123 @@ async function loadProofs() {
   for (const lock of ['segwit', 'legacy']) {
     fill($('lean-' + lock).tBodies[0], ...c.levels.filter((l) => l.lock === lock).map((l) => el('tr', null,
       el('td', { class: 'num' }, l.level + ' bits'),
-      el('td', null, l.status === 'lean' ? badge('ok', 'Lean-checked') : badge('no', 'not Lean-checked')),
+      el('td', null, l.status === 'lean' ? badge('ok', 'Lean-checked') : l.status === 'lean-local' ? badge('warn', 'Lean-checked here, not reviewed upstream') : badge('no', 'not Lean-checked')),
       el('td', { class: 'mono' }, l.theorems.join(', ') || '—'),
       el('td', { class: 'muted' }, l.note))));
   }
   $('lean-opt').textContent = c.optimized.note;
+  $('lean-opt-formula').textContent = c.optimized.formula ? 'Arithmetic only (' + c.optimized.formula.theorems.join(', ') + '): ' + c.optimized.formula.note : '';
 }
 
 // ---------------------------------------------------------------- fast locks
+let optInfo = { available: false, backends: [] };
+let optVault = null;          // the name of the vault the forms below act on
+let optBusy = false;
+
 async function loadFast() {
   let info;
   try { info = await invoke('opt_info'); } catch (e) { info = { available: false, backends: [], reason: String(e) }; }
+  optInfo = info;
+  const detail = info.wallet_detail || {};
+  const wallet = (kind) => {
+    const d = detail[kind];
+    if (!d) return 'not in this build';
+    return d.backends && d.backends.length ? 'on, regtest only (' + d.backends.join(', ') + '); checked against the consensus library'
+      : 'off: ' + d.reason;
+  };
   facts($('opt-info'), [
     ['Available here', info.available ? 'yes' : 'no'],
-    ['Backends', (info.backends || []).join(', ') || 'none'],
-    ...(info.reason ? [['Note', info.reason]] : []),
+    ['Solvers built', (info.backends || []).join(', ') || 'none'],
+    ['Lean proof', 'none, for any of these locks'],
+    ['Legacy vaults', wallet('legacy')],
+    ['SegWit vaults', wallet('segwit')],
+    ...(info.reason && info.reason !== 'ok' ? [['Note', info.reason]] : []),
   ]);
-  fill($('opt-backend'), ...(info.backends || []).map((b) => el('option', { value: b }, b)));
-  $('opt-run').disabled = !info.available || !(info.backends || []).length;
+  fillOptBackends();
+  const on = (info.wallet || []).includes('legacy');
+  $('opt-wallet').classList.toggle('hidden', !on);
+  $('opt-wallet-off').classList.toggle('hidden', on);
+  if (!on) {
+    $('opt-wallet-off').textContent = 'Vaults are not offered here: ' + ((detail.legacy && !(detail.legacy.backends || []).length && detail.legacy.reason)
+      || (info.verifier === false ? 'the consensus library (qsb_verify) is not built, and nothing is signed without it.' : info.reason || 'the fast locks are not built.'));
+    return;
+  }
+  fill($('opt-new-profile'), ...(info.profiles || []).map((p) => el('option', { value: p }, p)));
+  await loadOptVaults();
 }
-$('opt-run').addEventListener('click', async () => {
-  $('opt-run').disabled = true;
+function fillOptBackends() {
+  const by = (optInfo.backends_by_kind || {})[$('opt-kind').value] || [];
+  fill($('opt-backend'), ...by.map((b) => el('option', { value: b }, b)));
+  $('opt-run').disabled = optBusy || !by.length;
+}
+$('opt-kind').addEventListener('change', fillOptBackends);
+
+async function loadOptVaults() {
+  let got;
+  try { got = await invoke('opt_vaults'); } catch (e) { appendLog($('opt-log'), 'error: ' + e); return; }
+  $('opt-dir').textContent = got.dir;
+  const rows = (got.vaults || []).map((v) => {
+    if (v.error) return el('tr', null, el('td', { class: 'mono' }, v.name), el('td', { colspan: '4' }, 'unreadable: ' + v.error));
+    const open = el('button', { class: 'btn' }, v.spent_by ? 'Show its spend' : 'Fund or spend');
+    open.addEventListener('click', () => selectOptVault(v));
+    return el('tr', null, el('td', { class: 'mono' }, v.name), el('td', null, v.profile + ' (' + v.kind + ')'), el('td', null, v.network),
+      el('td', null, v.spent_by ? badge('no', 'spent') : badge('ok', 'unspent')), el('td', null, v.kind === 'legacy' ? open : ''));
+  });
+  fill($('opt-vaults').tBodies[0], ...(rows.length ? rows : [el('tr', null, el('td', { colspan: '5', class: 'muted' }, 'No vaults yet.'))]));
+  if (optVault) {
+    const v = (got.vaults || []).find((x) => x.name === optVault);
+    if (v && !v.error) selectOptVault(v); else { optVault = null; $('opt-act').classList.add('hidden'); }
+  }
+}
+function selectOptVault(v) {
+  optVault = v.name;
+  $('opt-act').classList.remove('hidden');
+  $('opt-act-name').textContent = v.name;
+  $('opt-act-spent').classList.toggle('hidden', !v.spent_by);
+  $('opt-act-open').classList.toggle('hidden', !!v.spent_by);
+  $('opt-act-hex').textContent = v.spent_by ? 'txid ' + v.spent_by + '\n\n' + v.spend_hex : '';
+  $('opt-s-once').checked = false;
+  optButtons();
+}
+function optButtons() {
+  for (const id of ['opt-new', 'opt-fund']) $(id).disabled = optBusy;
+  $('opt-spend').disabled = optBusy || !$('opt-s-once').checked;
+  $('opt-run').disabled = optBusy || !$('opt-backend').options.length;
+}
+$('opt-s-once').addEventListener('change', optButtons);
+
+// One run of pqsb_opt.py; its lines arrive as `opt-log` events. Returns the exit code, or null if it did not run.
+async function optDo(cmd, args) {
+  if (optBusy) return null;
+  optBusy = true; optButtons();
   $('opt-log').textContent = '';
+  let code = null;
   try {
-    const code = await invoke('opt_run', { args: ['demo', '--kind', $('opt-kind').value, '--backend', $('opt-backend').value] });
-    appendLog($('opt-log'), code === 0 ? '[finished]' : '[ended with code ' + code + ']');
+    code = await invoke(cmd, args);
+    appendLog($('opt-log'), code === 0 ? '[finished]' : '[ended with code ' + code + ': nothing was signed]');
   } catch (e) { appendLog($('opt-log'), 'error: ' + e); }
-  $('opt-run').disabled = false;
+  optBusy = false; optButtons();
+  return code;
+}
+function sats(id) {
+  const t = $(id).value.trim().replace(/[,_ ]/g, '');
+  return /^\d{1,16}$/.test(t) ? Number(t) : null;
+}
+$('opt-run').addEventListener('click', () => optDo('opt_run', { args: ['demo', '--kind', $('opt-kind').value, '--backend', $('opt-backend').value] }));
+$('opt-new').addEventListener('click', async () => {
+  const name = $('opt-new-name').value.trim();
+  if (!/^[A-Za-z0-9_-]{1,40}$/.test(name)) { $('opt-log').textContent = ''; appendLog($('opt-log'), 'A vault name is 1 to 40 letters, digits, - or _.'); return; }
+  const code = await optDo('opt_wallet', { action: 'new', params: { name, profile: $('opt-new-profile').value } });
+  if (code === 0) { optVault = name; $('opt-new-name').value = ''; }
+  await loadOptVaults();
+});
+$('opt-fund').addEventListener('click', () => optDo('opt_wallet', { action: 'fundtx', params: {
+  name: optVault, input: $('opt-f-input').value.trim(), input_sats: sats('opt-f-sats'), value: sats('opt-f-value'),
+  fee: sats('opt-f-fee'), change: $('opt-f-change').value.trim() } }));
+$('opt-spend').addEventListener('click', async () => {
+  await optDo('opt_wallet', { action: 'spend', params: {
+    name: optVault, funding_hex: $('opt-s-funding').value.replace(/\s+/g, ''), to: $('opt-s-to').value.trim(), fee: sats('opt-s-fee') } });
+  await loadOptVaults();
 });
 
 // ---------------------------------------------------------------- about

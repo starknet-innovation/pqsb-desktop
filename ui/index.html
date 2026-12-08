@@ -64,20 +64,71 @@
       <table class="grid" id="lean-legacy"><thead><tr><th>Level</th><th>Forgery bound</th><th>Lean theorems</th><th>Note</th></tr></thead><tbody></tbody></table>
       <h2>Fast locks</h2>
       <p><span class="badge warn">not Lean-checked</span> <span id="lean-opt"></span></p>
+      <p class="muted" id="lean-opt-formula"></p>
     </section>
 
     <section id="view-fast" class="view pad">
       <h1>Fast locks <span class="badge warn">experimental, unproven</span></h1>
       <div class="notice warn">
-        <p>These are the locks of <code>orenyomtov/pqsb-optimization</code>. Their scripts differ from the paper's, <strong>no Lean proof covers them</strong>, and upstream ships them as a demonstration. From here only the demonstration runs: it compiles a throwaway vault, searches a real spend, and verifies it. No coins are involved.</p>
+        <p>These are the locks of <code>orenyomtov/pqsb-optimization</code>. They sign faster because their scripts differ from the paper's. <strong>No Lean proof covers them, at any level</strong>, nothing here is audited, and upstream ships them as a demonstration.</p>
+        <p>The vaults made here are for <strong>regtest only</strong>. Their spends have passed Bitcoin Core's consensus library, but have never been given to a Bitcoin node. For coins, use the Lean-checked locks under Vaults.</p>
       </div>
       <dl class="facts" id="opt-info"></dl>
+
+      <h2>Demonstration</h2>
+      <p class="muted">Upstream's own script: it compiles a throwaway vault, searches a real spend, and verifies it. No coins are involved.</p>
       <div class="row">
         <label for="opt-kind">Lock</label>
         <select id="opt-kind"><option value="segwit">SegWit (public mempool)</option><option value="legacy">Legacy (direct to miner)</option></select>
         <label for="opt-backend">Backend</label>
         <select id="opt-backend"></select>
         <button id="opt-run" class="btn primary" disabled>Run the demo</button>
+      </div>
+
+      <h2>Legacy vaults <span class="badge warn">regtest only</span> <span class="badge warn">no Lean theorem</span></h2>
+      <div id="opt-wallet-off" class="notice hidden"></div>
+      <div id="opt-wallet" class="hidden">
+        <p class="muted">A Legacy vault is a bare script: its funding and its spend are nonstandard and go to a miner directly. <strong>A vault is spent once.</strong> The consensus library checks every spend before it is written; a spend it refuses is never shown.</p>
+        <table class="grid" id="opt-vaults"><thead><tr><th>Vault</th><th>Profile</th><th>Network</th><th>State</th><th></th></tr></thead><tbody></tbody></table>
+        <p class="muted">Vault files hold the secrets. They are kept in <code id="opt-dir"></code>: back a file up before funding its vault.</p>
+        <div class="row">
+          <label for="opt-new-name">New vault</label>
+          <input id="opt-new-name" class="field" placeholder="name" maxlength="40" spellcheck="false">
+          <select id="opt-new-profile"></select>
+          <button id="opt-new" class="btn">Make a regtest vault</button>
+        </div>
+
+        <div id="opt-act" class="hidden">
+          <h2>Vault <span id="opt-act-name" class="mono"></span></h2>
+          <div id="opt-act-spent" class="hidden">
+            <p>This vault has its spend. It is never signed again; to raise the fee, spend the output of this transaction with a child transaction.</p>
+            <pre id="opt-act-hex" class="log"></pre>
+          </div>
+          <div id="opt-act-open">
+            <h3>1. Fund it</h3>
+            <p class="muted">Writes an unsigned transaction that pays the vault's script. Sign it with your regtest node (<code>signrawtransactionwithwallet</code>) and mine it there. Fund a vault once.</p>
+            <div class="row">
+              <input id="opt-f-input" class="field wide" placeholder="coin to spend: txid:n" spellcheck="false">
+              <input id="opt-f-sats" class="field" placeholder="its value, sats" inputmode="numeric">
+            </div>
+            <div class="row">
+              <input id="opt-f-value" class="field" placeholder="to the vault, sats" inputmode="numeric">
+              <input id="opt-f-fee" class="field" placeholder="fee, sats" inputmode="numeric">
+              <input id="opt-f-change" class="field wide" placeholder="change address (bcrt1...)" spellcheck="false">
+              <button id="opt-fund" class="btn">Write the funding transaction</button>
+            </div>
+            <h3>2. Spend it, once</h3>
+            <div class="row">
+              <textarea id="opt-s-funding" class="field area" placeholder="the signed funding transaction, hex" spellcheck="false"></textarea>
+            </div>
+            <div class="row">
+              <input id="opt-s-to" class="field wide" placeholder="pay to (bcrt1...)" spellcheck="false">
+              <input id="opt-s-fee" class="field" placeholder="fee, sats" inputmode="numeric">
+              <label><input type="checkbox" id="opt-s-once"> I understand this vault can be spent only once</label>
+              <button id="opt-spend" class="btn primary" disabled>Search and sign</button>
+            </div>
+          </div>
+        </div>
       </div>
       <pre id="opt-log" class="log hidden" aria-live="polite"></pre>
     </section>

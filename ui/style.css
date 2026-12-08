@@ -59,3 +59,8 @@ code { background: var(--code); padding: 1px 4px; border-radius: 4px; }
 select { font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); }
 .plan { font-size: 15px; }
 .log { font-family: var(--mono); font-size: 12px; background: var(--code); border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; margin: 10px 0; max-height: 320px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; }
+h3 { font-size: 14px; margin: 16px 0 4px; }
+.field { font: inherit; font-family: var(--mono); font-size: 12.5px; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); width: 170px; }
+.field.wide { width: 420px; max-width: 100%; }
+.field.area { width: 100%; max-width: 860px; height: 70px; resize: vertical; }
+.field:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }

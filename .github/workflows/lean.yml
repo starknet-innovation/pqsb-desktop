@@ -1,6 +1,7 @@
 name: lean
 
-# Re-checks upstream's Lean proofs at the pinned commit, the bindings of the app's parameter sets to them,
+# Re-checks upstream's Lean proofs at the pinned commit, the bindings of the app's parameter sets to them, the bounds
+# proved here for the layouts upstream has no theorem for (the kernel decides the numeric targets and 24 vectors),
 # and that coverage.json says what the code builds.
 on:
   push:
@@ -26,7 +27,7 @@ jobs:
 
   proofs:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
         with:

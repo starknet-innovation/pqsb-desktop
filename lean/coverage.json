@@ -1,8 +1,8 @@
 {
-  "schema": 1,
+  "schema": 2,
   "source": "vendor/PQSB/pqsb-lean",
   "pqsb_commit": "3580b122962cca4089b92ae11cbd0ab1791682c5",
-  "what_is_checked": "For a level marked \"lean\": the forgery bound of the level's parameters, machine-checked in Lean 4 (pqsb-lean) and bound to the app's numerals in lean/PQSBDesktop/Bindings.lean. Not checked for any level: the Bitcoin scripts, the Script interpreter, the solvers, the signer's expected tries, the Python that makes and spends a lock, this app.",
+  "what_is_checked": "For a level marked \"lean\" or \"lean-local\": the forgery bound of the level's parameters, machine-checked in Lean 4. \"lean\": by a theorem of upstream's pqsb-lean, bound to the app's numerals in lean/PQSBDesktop/Bindings.lean. \"lean-local\": by a theorem of this repository (lean/PQSBDesktop/Layouts.lean) that rests on upstream's general lemma, for a pool rule generated from upstream's code; not reviewed by upstream. Not checked for any level: the Bitcoin scripts, the Script interpreter, the solvers, the signer's expected tries, the Python that makes and spends a lock, this app.",
   "levels": [
     {
       "lock": "segwit",
@@ -25,16 +25,20 @@
     {
       "lock": "segwit",
       "level": 77,
-      "status": "none",
-      "theorems": [],
-      "note": "82 commitments, 9 positions, cap 4 (schedule AllBlClllllf 424): pqsb-lean has no theorem for this layout; the bound is computed by upstream's code"
+      "status": "lean-local",
+      "theorems": [
+        "PQSBDesktop.segwit_forgery_77"
+      ],
+      "note": "N=82, h=9, cap 4, lengths 57,59x8, schedule AllBlClllllf 424: the per-try forgery bound for a disclosure that leaves at most 4 arrangements. Proved in this repository (lean/PQSBDesktop/Layouts.lean) from pqsb-lean's general lemma PQSB.relaxed_alpha_assign; the pool rule is generated from upstream's code and checked against its run on 12 vectors; upstream's Lean project has no theorem for this layout"
     },
     {
       "lock": "segwit",
       "level": 79,
-      "status": "none",
-      "theorems": [],
-      "note": "113 commitments, 8 positions, cap 2, schedule AlBllCllllf 224: pqsb-lean's pool rule and arrangement count are for schedule AllBlCllllf 422 only; the bound is computed by upstream's code"
+      "status": "lean-local",
+      "theorems": [
+        "PQSBDesktop.segwit_forgery_79"
+      ],
+      "note": "N=113, h=8, cap 2, lengths 56,59x7, schedule AlBllCllllf 224: the per-try forgery bound for a disclosure that leaves at most 2 arrangements. Proved in this repository (lean/PQSBDesktop/Layouts.lean) from pqsb-lean's general lemma PQSB.relaxed_alpha_assign; the pool rule is generated from upstream's code and checked against its run on 12 vectors; upstream's Lean project has no theorem for this layout"
     },
     {
       "lock": "segwit",
@@ -48,16 +52,20 @@
     {
       "lock": "segwit",
       "level": 85,
-      "status": "none",
-      "theorems": [],
-      "note": "82 commitments, 9 positions, cap 4 (schedule AllBlClllllf 424): pqsb-lean has no theorem for this layout; the bound is computed by upstream's code"
+      "status": "lean-local",
+      "theorems": [
+        "PQSBDesktop.segwit_forgery_85"
+      ],
+      "note": "N=82, h=9, cap 4, lengths 56,59x8, schedule AllBlClllllf 424: the per-try forgery bound for a disclosure that leaves at most 4 arrangements. Proved in this repository (lean/PQSBDesktop/Layouts.lean) from pqsb-lean's general lemma PQSB.relaxed_alpha_assign; the pool rule is generated from upstream's code and checked against its run on 12 vectors; upstream's Lean project has no theorem for this layout"
     },
     {
       "lock": "segwit",
       "level": 87,
-      "status": "none",
-      "theorems": [],
-      "note": "113 commitments, 8 positions, cap 2, schedule AlBllCllllf 224: pqsb-lean's pool rule and arrangement count are for schedule AllBlCllllf 422 only; the bound is computed by upstream's code"
+      "status": "lean-local",
+      "theorems": [
+        "PQSBDesktop.segwit_forgery_87"
+      ],
+      "note": "N=113, h=8, cap 2, lengths 55,59x7, schedule AlBllCllllf 224: the per-try forgery bound for a disclosure that leaves at most 2 arrangements. Proved in this repository (lean/PQSBDesktop/Layouts.lean) from pqsb-lean's general lemma PQSB.relaxed_alpha_assign; the pool rule is generated from upstream's code and checked against its run on 12 vectors; upstream's Lean project has no theorem for this layout"
     },
     {
       "lock": "segwit",
@@ -71,16 +79,20 @@
     {
       "lock": "segwit",
       "level": 93,
-      "status": "none",
-      "theorems": [],
-      "note": "82 commitments, 9 positions, cap 4 (schedule AllBlClllllf 424): pqsb-lean has no theorem for this layout; the bound is computed by upstream's code"
+      "status": "lean-local",
+      "theorems": [
+        "PQSBDesktop.segwit_forgery_93"
+      ],
+      "note": "N=82, h=9, cap 4, lengths 55,59x8, schedule AllBlClllllf 424: the per-try forgery bound for a disclosure that leaves at most 4 arrangements. Proved in this repository (lean/PQSBDesktop/Layouts.lean) from pqsb-lean's general lemma PQSB.relaxed_alpha_assign; the pool rule is generated from upstream's code and checked against its run on 12 vectors; upstream's Lean project has no theorem for this layout"
     },
     {
       "lock": "segwit",
       "level": 95,
-      "status": "none",
-      "theorems": [],
-      "note": "113 commitments, 8 positions, cap 2, schedule AlBllCllllf 224: PQSB.tag113_forgery_95 has these lengths (54,59x7) and cap 2, but for the pool rule of schedule AllBlCllllf 422, which is not the layout the app builds at this level"
+      "status": "lean-local",
+      "theorems": [
+        "PQSBDesktop.segwit_forgery_95"
+      ],
+      "note": "N=113, h=8, cap 2, lengths 54,59x7, schedule AlBllCllllf 224: the per-try forgery bound for a disclosure that leaves at most 2 arrangements. Proved in this repository (lean/PQSBDesktop/Layouts.lean) from pqsb-lean's general lemma PQSB.relaxed_alpha_assign; the pool rule is generated from upstream's code and checked against its run on 12 vectors; upstream's Lean project has no theorem for this layout"
     },
     {
       "lock": "legacy",
@@ -155,6 +167,19 @@
   ],
   "optimized": {
     "status": "none",
-    "note": "orenyomtov/pqsb-optimization changes the scripts (120 commitments, 4 pins, shared CHECKMULTISIG). No Lean proof covers them."
+    "commit": "7f6f722c82565df6fa7603e28102cf436ee50bfa",
+    "note": "orenyomtov/pqsb-optimization changes the scripts (120 commitments, 4 pins checked after the lookups, one shared CHECKMULTISIG; a fail-fast legacy script). No Lean proof covers those scripts.",
+    "formula": {
+      "theorems": [
+        "PQSBDesktop.opt_segwit_formula",
+        "PQSBDesktop.opt_segwit_model_bound"
+      ],
+      "note": "profile cs-flat120-h8: 120 commitments, 8 positions, 4 pins, 1 arrangement, lengths 58,59,57,59,59,59,59,59: the paper's formula at these numerals, in this order of positions, gives between 2^-79.990 and 2^-79.989 (Lean-checked arithmetic, lean/PQSBDesktop/Optimized.lean): a hundredth of a bit short of the 80.00 that repository states; with the shortest position first the same lengths give 80.000. This is not a proof about the optimized script: that its shared CHECKMULTISIG checks what the paper's model checks, and that a spend leaves one arrangement, are not proved. Nothing is checked for the optimized legacy profiles."
+    }
+  },
+  "statuses": {
+    "lean": "the bound of the level's parameters is a theorem of upstream's pqsb-lean, bound to the app's numerals in lean/PQSBDesktop/Bindings.lean",
+    "lean-local": "the bound of the level's parameters is a theorem of this repository (lean/PQSBDesktop/Layouts.lean), proved from upstream's general lemma for a pool rule generated from upstream's code. Not reviewed by upstream. Weaker than \"lean\" in two ways: the rule is checked against upstream's code on vectors only, and its form as a function of the witness numbers is not proved",
+    "none": "no theorem"
   }
 }

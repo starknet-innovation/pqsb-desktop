@@ -11,7 +11,8 @@ pub const COVERAGE_JSON: &str = include_str!("../../../lean/coverage.json");
 pub struct Level {
     pub lock: String,
     pub level: u32,
-    /// "lean" or "none"
+    /// "lean" (a theorem of upstream's pqsb-lean), "lean-local" (a theorem of this repository on upstream's
+    /// lemmas, not reviewed upstream) or "none"
     pub status: String,
     #[serde(default)]
     pub theorems: Vec<String>,
@@ -22,6 +23,17 @@ pub struct Level {
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
 pub struct Optimized {
     pub status: String,
+    #[serde(default)]
+    pub note: String,
+    /// arithmetic checked about the optimized parameters; not a proof about the optimized scripts
+    #[serde(default)]
+    pub formula: Option<Formula>,
+}
+
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
+pub struct Formula {
+    #[serde(default)]
+    pub theorems: Vec<String>,
     #[serde(default)]
     pub note: String,
 }
@@ -43,9 +55,13 @@ impl Coverage {
     pub fn lookup(&self, lock: &str, level: u32) -> Option<&Level> {
         self.levels.iter().find(|l| l.lock == lock && l.level == level)
     }
-    /// True only for a level the table marks "lean". An unknown level is not covered.
+    /// True only for a level upstream's own Lean project covers. An unknown level is not covered.
     pub fn is_lean(&self, lock: &str, level: u32) -> bool {
         self.lookup(lock, level).is_some_and(|l| l.status == "lean")
+    }
+    /// True for a level with any machine-checked bound: upstream's theorem or this repository's.
+    pub fn is_checked(&self, lock: &str, level: u32) -> bool {
+        self.lookup(lock, level).is_some_and(|l| l.status == "lean" || l.status == "lean-local")
     }
 }
 
@@ -62,13 +78,17 @@ mod tests {
         let c = coverage().unwrap();
         assert!(c.is_lean("segwit", 80));
         assert!(c.is_lean("legacy", 124));
-        assert!(!c.is_lean("segwit", 77));
+        assert!(!c.is_lean("segwit", 77), "proved here, not by upstream");
+        assert!(c.is_checked("segwit", 77));
+        assert!(!c.is_checked("segwit", 81));
         assert!(!c.is_lean("segwit", 81), "an unknown level is not covered");
         assert!(!c.is_lean("optimized", 80));
         assert_ne!(c.optimized.status, "lean");
         for l in &c.levels {
-            assert!(l.status == "lean" || l.status == "none", "{l:?}");
-            assert_eq!(l.status == "lean", !l.theorems.is_empty(), "a covered level names its theorems: {l:?}");
+            assert!(matches!(l.status.as_str(), "lean" | "lean-local" | "none"), "{l:?}");
+            assert_eq!(l.status != "none", !l.theorems.is_empty(), "a covered level names its theorems: {l:?}");
+            let ours = l.theorems.iter().any(|t| t.starts_with("PQSBDesktop."));
+            assert_eq!(l.status == "lean-local", ours, "a theorem of this repository is never marked upstream's: {l:?}");
         }
     }
 }

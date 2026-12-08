@@ -15,8 +15,9 @@ shell:
   consensus library on every spend) stays in force.
 * **Backend** picks the solver for this hardware and lets you measure and override it.
 * **Proofs** says, level by level, what the Lean proofs cover and what they do not.
-* **Fast locks** runs the demo of [pqsb-optimization](https://github.com/orenyomtov/pqsb-optimization), labelled as
-  what it is: faster, unproven, demo only.
+* **Fast locks** runs the locks of [pqsb-optimization](https://github.com/orenyomtov/pqsb-optimization), labelled as
+  what they are: faster and unproven. Its demo, and a regtest-only create, fund and spend for the Legacy lock on the
+  CPU (see [`engine/opt/README.md`](engine/opt/README.md) for what is switched off and why).
 * **About** gives the commits and how to rebuild the archive you are running to the same hash.
 
 ```
@@ -56,14 +57,20 @@ build under WSL2.
 
 Upstream's Lean 4 development (`vendor/PQSB/pqsb-lean`, 558 theorems, no `sorry`, standard axioms only) proves the
 paper's counting and forgery bounds. [`lean/`](lean/README.md) binds each parameter set the app offers to the theorem
-about exactly those numbers, so a change of a length, a cap or a commitment count breaks the build.
+about exactly those numbers, so a change of a length, a cap or a commitment count breaks the build. For the six SegWit
+levels upstream has no theorem for, `lean/` proves the bound itself, from upstream's general counting lemma.
 
 | lock | levels | forgery bound |
 |---|---|---|
 | SegWit PQSB | 64, 72, 80, 88 | Lean-checked |
-| SegWit PQSB | 77, 79, 85, 87, 93, 95 | computed by upstream's code; no theorem for these layouts |
+| SegWit PQSB | 77, 79, 85, 87, 93, 95 | Lean-checked in this repository, not reviewed upstream (see below) |
 | Legacy PQSB | 92, 100, 108, 116, 124, 132, 140 | Lean-checked |
 | Fast locks | all | none |
+
+The six levels proved here are weaker than upstream's in two ways: their pool rule is generated from upstream's code
+and held against it on test vectors, not proved equal to it, and no theorem counts the arrangements a spend leaves.
+For the fast locks, Lean checks only arithmetic: the paper's formula at the SegWit profile's numerals gives 79.99
+bits, not the 80.00 that repository states. That says nothing about its scripts, which no proof covers.
 
 Not proven, for any level: the Bitcoin scripts, the Script interpreter's semantics, the solvers, the Python that makes
 and spends a lock, and this app. Nothing here has been audited.

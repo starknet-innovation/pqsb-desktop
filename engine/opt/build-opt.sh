@@ -28,6 +28,7 @@ mkdir -p "$OUT"
 OUT=$(cd "$OUT" && pwd)
 rm -rf "$OUT/segwit" "$OUT/bare_legacy" "$OUT/UNAVAILABLE" "$OUT/build.json"
 cp "$HERE/pqsb_opt.py" "$OUT/pqsb_opt.py"
+cp "$HERE/selfcheck.py" "$OUT/selfcheck.py"
 cp "$HERE/README.md" "$OUT/README.md" 2>/dev/null || true
 
 if [ "$(uname -s)" != Darwin ] || [ "$(uname -m)" != arm64 ]; then

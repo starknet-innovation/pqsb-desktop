@@ -320,17 +320,9 @@ async fn opt_info(state: State<'_>) -> Result<Value, String> {
     .map_err(|e| e.to_string())?
 }
 
-/// Runs upstream's own demo of the fast locks (compile, solve, verify; no coins). Each line it
-/// prints is the event `opt-log`; the exit code is returned.
-#[tauri::command]
-async fn opt_run(app: AppHandle, state: State<'_>, args: Vec<String>) -> Result<i32, String> {
-    if args.first().map(String::as_str) != Some("demo") {
-        return Err("only the demo runs from here".into());
-    }
-    if args.len() > 12 || args.iter().any(|a| a.len() > 64 || !a.chars().all(|c| c.is_ascii_alphanumeric() || "-_".contains(c))) {
-        return Err("unexpected arguments".into());
-    }
-    let shared = state.inner().clone();
+/// Runs `pqsb_opt.py` with these arguments, one run at a time. Each line it prints is the event `opt-log`; the exit
+/// code is returned. `shown` is what the log says was run (a long transaction is not echoed).
+async fn opt_stream(app: AppHandle, shared: Arc<Shared>, args: Vec<String>, shown: String) -> Result<i32, String> {
     if shared.busy.swap(true, Ordering::SeqCst) {
         return Err("a measurement or a run is already under way".into());
     }
@@ -338,7 +330,7 @@ async fn opt_run(app: AppHandle, state: State<'_>, args: Vec<String>) -> Result<
     let got = tauri::async_runtime::spawn_blocking(move || -> Result<i32, String> {
         let mut cmd = opt_command(work.engine()?, &args)?;
         let mut child = cmd.stdout(Stdio::piped()).stderr(Stdio::piped()).spawn().map_err(|e| e.to_string())?;
-        let _ = app.emit("opt-log", format!("$ pqsb_opt.py {}", args.join(" ")));
+        let _ = app.emit("opt-log", format!("$ pqsb_opt.py {shown}"));
         let err = child.stderr.take().unwrap();
         let app2 = app.clone();
         let t = std::thread::spawn(move || {
@@ -356,6 +348,97 @@ async fn opt_run(app: AppHandle, state: State<'_>, args: Vec<String>) -> Result<
     .map_err(|e| e.to_string());
     shared.busy.store(false, Ordering::SeqCst);
     got?
+}
+
+/// Runs upstream's own demo of the fast locks (compile, solve, verify; no coins).
+#[tauri::command]
+async fn opt_run(app: AppHandle, state: State<'_>, args: Vec<String>) -> Result<i32, String> {
+    if args.first().map(String::as_str) != Some("demo") {
+        return Err("only the demo runs from here".into());
+    }
+    if args.len() > 12 || args.iter().any(|a| a.len() > 64 || !a.chars().all(|c| c.is_ascii_alphanumeric() || "-_".contains(c))) {
+        return Err("unexpected arguments".into());
+    }
+    let shown = args.join(" ");
+    opt_stream(app, state.inner().clone(), args, shown).await
+}
+
+fn opt_word(v: &Value, key: &str, max: usize, extra: &str) -> Result<String, String> {
+    let s = v.get(key).and_then(Value::as_str).unwrap_or("").trim();
+    if s.is_empty() || s.len() > max || !s.chars().all(|c| c.is_ascii_alphanumeric() || extra.contains(c)) {
+        return Err(format!("{key}: missing, too long, or with characters that do not belong there"));
+    }
+    Ok(s.to_string())
+}
+
+fn opt_sats(v: &Value, key: &str) -> Result<String, String> {
+    match v.get(key).and_then(Value::as_u64) {
+        Some(n) if n <= 2_100_000_000_000_000 => Ok(n.to_string()),
+        _ => Err(format!("{key}: a whole number of satoshi")),
+    }
+}
+
+/// The vault files of the fast locks the app keeps, as `pqsb_opt.py list` describes them (no secrets).
+#[tauri::command]
+async fn opt_vaults(state: State<'_>) -> Result<Value, String> {
+    let shared = state.inner().clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        let dir = pqsb_core::settings::fast_vaults_dir()?;
+        let mut cmd = opt_command(shared.engine()?, &["list".into(), "--dir".into(), dir.display().to_string()])?;
+        let out = cmd.stderr(Stdio::piped()).output().map_err(|e| e.to_string())?;
+        let list = String::from_utf8_lossy(&out.stdout).lines().rev().find_map(|l| serde_json::from_str::<Value>(l).ok());
+        Ok(json!({ "dir": dir.display().to_string(), "vaults": list.unwrap_or_else(|| json!([])) }))
+    })
+    .await
+    .map_err(|e| e.to_string())?
+}
+
+/// The wallet flow of the fast Legacy lock, on regtest only: `new`, `fundtx`, `spend`. The arguments are built here
+/// from checked fields; the page names a vault, never a path, and cannot choose the network or pass a flag.
+/// `pqsb_opt.py` itself refuses what has not been checked against the consensus library, a second spend of a vault,
+/// and any spend the consensus library does not accept.
+#[tauri::command]
+async fn opt_wallet(app: AppHandle, state: State<'_>, action: String, params: Value) -> Result<i32, String> {
+    let dir = pqsb_core::settings::fast_vaults_dir()?;
+    let name = opt_word(&params, "name", 40, "-_")?;
+    let file = dir.join(format!("{name}.json")).display().to_string();
+    let (args, shown): (Vec<String>, String) = match action.as_str() {
+        "new" => {
+            let profile = opt_word(&params, "profile", 16, "-")?;
+            let a = vec!["new".into(), "--kind".into(), "legacy".into(), "--network".into(), "regtest".into(), "--profile".into(), profile, "--out".into(), file];
+            let shown = format!("new --kind legacy --network regtest ({name})");
+            (a, shown)
+        }
+        "fundtx" => {
+            let a = vec![
+                "fundtx".into(), file,
+                "--input".into(), opt_word(&params, "input", 80, ":")?,
+                "--input-sats".into(), opt_sats(&params, "input_sats")?,
+                "--value".into(), opt_sats(&params, "value")?,
+                "--change".into(), opt_word(&params, "change", 100, "")?,
+                "--fee".into(), opt_sats(&params, "fee")?,
+            ];
+            let shown = format!("fundtx ({name})");
+            (a, shown)
+        }
+        "spend" => {
+            let funding = opt_word(&params, "funding_hex", 400_000, "")?;
+            if !funding.chars().all(|c| c.is_ascii_hexdigit()) {
+                return Err("the funding transaction is given as hex".into());
+            }
+            let a = vec![
+                "spend".into(), file,
+                "--funding-hex".into(), funding,
+                "--to".into(), opt_word(&params, "to", 100, "")?,
+                "--fee".into(), opt_sats(&params, "fee")?,
+                "--backend".into(), "cpu".into(),
+            ];
+            let shown = format!("spend ({name})");
+            (a, shown)
+        }
+        _ => return Err("unknown action".into()),
+    };
+    opt_stream(app, state.inner().clone(), args, shown).await
 }
 
 // ------------------------------------------------------------------ start
@@ -429,7 +512,9 @@ fn main() {
         build_info,
         vaults_url,
         opt_info,
-        opt_run
+        opt_run,
+        opt_vaults,
+        opt_wallet
     ]);
     tauri::Builder::default()
         .register_asynchronous_uri_scheme_protocol("pqsb", |ctx, request, responder| {
